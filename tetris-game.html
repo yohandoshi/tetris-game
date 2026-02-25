@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tetris Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Arial', sans-serif;
+        }
+
+        .container {
+            display: flex;
+            gap: 30px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+
+        .game-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        #gameBoard {
+            display: grid;
+            grid-template-columns: repeat(10, 30px);
+            grid-template-rows: repeat(20, 30px);
+            gap: 1px;
+            background: #000;
+            padding: 5px;
+            border: 3px solid #667eea;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.5);
+        }
+
+        .block {
+            width: 30px;
+            height: 30px;
+            background: #333;
+            border: 1px solid #555;
+        }
+
+        .block.active {
+            background: #00ff00;
+            box-shadow: 0 0 5px #00ff00;
+            border: 1px solid #00cc00;
+        }
+
+        .block.I {
+            background: #00ffff;
+            box-shadow: 0 0 5px #00ffff;
+            border: 1px solid #00cccc;
+        }
+
+        .block.O {
+            background: #ffff00;
+            box-shadow: 0 0 5px #ffff00;
+            border: 1px solid #cccc00;
+        }
+
+        .block.T {
+            background: #ff00ff;
+            box-shadow: 0 0 5px #ff00ff;
+            border: 1px solid #cc00cc;
+        }
+
+        .block.S {
+            background: #00ff00;
+            box-shadow: 0 0 5px #00ff00;
+            border: 1px solid #00cc00;
+        }
+
+        .block.Z {
+            background: #ff0000;
+            box-shadow: 0 0 5px #ff0000;
+            border: 1px solid #cc0000;
+        }
+
+        .block.J {
+            background: #0000ff;
+            box-shadow: 0 0 5px #0000ff;
+            border: 1px solid #0000cc;
+        }
+
+        .block.L {
+            background: #ff8800;
+            box-shadow: 0 0 5px #ff8800;
+            border: 1px solid #cc6600;
+        }
+
+        .stats {
+            background: rgba(102, 126, 234, 0.2);
+            padding: 20px;
+            border-radius: 8px;
+            border: 2px solid #667eea;
+            color: white;
+            font-size: 18px;
+            width: 300px;
+        }
+
+        .stats div {
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stats label {
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stats-value {
+            font-size: 24px;
+            color: #00ff00;
+        }
+
+        .controls {
+            background: rgba(102, 126, 234, 0.2);
+            padding: 20px;
+            border-radius: 8px;
+            border: 2px solid #667eea;
+            color: white;
+        }
+
+        .controls h3 {
+            margin-bottom: 15px;
+            color: #667eea;
+        }
+
+        .controls p {
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        .next-piece {
+            background: rgba(102, 126, 234, 0.2);
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid #667eea;
+            color: white;
+        }
+
+        .next-piece h4 {
+            margin-bottom: 10px;
+            color: #667eea;
+        }
+
+        #nextBoard {
+            display: grid;
+            grid-template-columns: repeat(4, 25px);
+            grid-template-rows: repeat(4, 25px);
+            gap: 1px;
+            background: #000;
+            padding: 5px;
+            border: 2px solid #555;
+        }
+
+        .next-block {
+            width: 25px;
+            height: 25px;
+            background: #333;
+            border: 1px solid #555;
+        }
+
+        .next-block.active {
+            background: #00ff00;
+            box-shadow: 0 0 5px #00ff00;
+            border: 1px solid #00cc00;
+        }
+
+        .next-block.I {
+            background: #00ffff;
+            box-shadow: 0 0 5px #00ffff;
+            border: 1px solid #00cccc;
+        }
+
+        .next-block.O {
+            background: #ffff00;
+            box-shadow: 0 0 5px #ffff00;
+            border: 1px solid #cccc00;
+        }
+
+        .next-block.T {
+            background: #ff00ff;
+            box-shadow: 0 0 5px #ff00ff;
+            border: 1px solid #cc00cc;
+        }
+
+        .next-block.S {
+            background: #00ff00;
+            box-shadow: 0 0 5px #00ff00;
+            border: 1px solid #00cc00;
+        }
+
+        .next-block.Z {
+            background: #ff0000;
+            box-shadow: 0 0 5px #ff0000;
+            border: 1px solid #cc0000;
+        }
+
+        .next-block.J {
+            background: #0000ff;
+            box-shadow: 0 0 5px #0000ff;
+            border: 1px solid #0000cc;
+        }
+
+        .next-block.L {
+            background: #ff8800;
+            box-shadow: 0 0 5px #ff8800;
+            border: 1px solid #cc6600;
+        }
+
+        .game-over {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.95);
+            padding: 40px;
+            border-radius: 10px;
+            text-align: center;
+            color: white;
+            z-index: 1000;
+            border: 3px solid #ff0000;
+        }
+
+        .game-over h2 {
+            font-size: 36px;
+            margin-bottom: 20px;
+            color: #ff0000;
+        }
+
+        .game-over p {
+            font-size: 24px;
+            margin-bottom: 30px;
+        }
+
+        .game-over button {
+            width: 200px;
+            margin: 0 auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="game-section">
+            <div id="gameBoard"></div>
+        </div>
+
+        <div>
+            <div class="stats">
+                <div>
+                    <label>Score:</label>
+                    <span class="stats-value" id="score">0</span>
+                </div>
+                <div>
+                    <label>Lines:</label>
+                    <span class="stats-value" id="lines">0</span>
+                </div>
+                <div>
+                    <label>Level:</label>
+                    <span class="stats-value" id="level">1</span>
+                </div>
+            </div>
+
+            <div class="next-piece">
+                <h4>Next Piece</h4>
+                <div id="nextBoard"></div>
+            </div>
+
+            <div class="controls">
+                <h3>Controls</h3>
+                <p>⬅️ Left Arrow - Move Left</p>
+                <p>➡️ Right Arrow - Move Right</p>
+                <p>⬇️ Down Arrow - Move Down</p>
+                <p>⬆️ Up Arrow / Z - Rotate</p>
+                <p>Space - Drop</p>
+                <button id="pauseBtn">Pause</button>
+                <button id="newGameBtn">New Game</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="game-over" id="gameOverScreen">
+        <h2>GAME OVER</h2>
+        <p>Final Score: <span id="finalScore">0</span></p>
+        <button onclick="location.reload()">Play Again</button>
+    </div>
+
+    <script>
+        // Game constants
+        const ROWS = 20;
+        const COLS = 10;
+        const BLOCK_SIZE = 30;
+
+        // Tetris pieces
+        const PIECES = {
+            I: {
+                shape: [[1, 1, 1, 1]],
+                color: 'I'
+            },
+            O: {
+                shape: [[1, 1], [1, 1]],
+                color: 'O'
+            },
+            T: {
+                shape: [[0, 1, 0], [1, 1, 1]],
+                color: 'T'
+            },
+            S: {
+                shape: [[0, 1, 1], [1, 1, 0]],
+                color: 'S'
+            },
+            Z: {
+                shape: [[1, 1, 0], [0, 1, 1]],
+                color: 'Z'
+            },
+            J: {
+                shape: [[1, 0, 0], [1, 1, 1]],
+                color: 'J'
+            },
+            L: {
+                shape: [[0, 0, 1], [1, 1, 1]],
+                color: 'L'
+            }
+        };
+
+        class TetrisGame {
+            constructor() {
+                this.board = this.createBoard();
+                this.score = 0;
+                this.lines = 0;
+                this.level = 1;
+                this.gameOver = false;
+                this.isPaused = false;
+                this.currentPiece = null;
+                this.nextPiece = null;
+                this.dropSpeed = 1000;
+
+                this.initializeGame();
+                this.setupEventListeners();
+                this.render();
+                this.gameLoop();
+            }
+
+            createBoard() {
+                return Array(ROWS).fill(null).map(() => Array(COLS).fill(null));
+            }
+
+            initializeGame() {
+                this.nextPiece = this.getRandomPiece();
+                this.spawnNewPiece();
+            }
+
+            getRandomPiece() {
+                const pieceNames = Object.keys(PIECES);
+                const randomName = pieceNames[Math.floor(Math.random() * pieceNames.length)];
+                const piece = PIECES[randomName];
+                return {
+                    shape: piece.shape,
+                    color: piece.color,
+                    x: Math.floor(COLS / 2) - Math.floor(piece.shape[0].length / 2),
+                    y: 0,
+                    rotation: 0
+                };
+            }
+
+            spawnNewPiece() {
+                this.currentPiece = this.nextPiece;
+                this.nextPiece = this.getRandomPiece();
+
+                if (!this.isValidMove(0, 0)) {
+                    this.gameOver = true;
+                }
+            }
+
+            isValidMove(dx, dy, rotation = this.currentPiece.rotation) {
+                const piece = this.currentPiece;
+                const newX = piece.x + dx;
+                const newY = piece.y + dy;
+                const shape = this.getRotatedShape(piece.shape, rotation);
+
+                for (let y = 0; y < shape.length; y++) {
+                    for (let x = 0; x < shape[y].length; x++) {
+                        if (shape[y][x]) {
+                            const boardX = newX + x;
+                            const boardY = newY + y;
+
+                            if (boardX < 0 || boardX >= COLS || boardY >= ROWS) {
+                                return false;
+                            }
+
+                            if (boardY >= 0 && this.board[boardY][boardX] !== null) {
+                                return false;
+                            }
+                        }
+                    }
+                }
+
+                return true;
+            }
+
+            getRotatedShape(shape, rotation) {
+                let rotated = shape.map(row => [...row]);
+                rotation = rotation % 4;
+
+                for (let r = 0; r < rotation; r++) {
+                    rotated = rotated[0].map((_, i) => rotated.map(row => row[i]).reverse());
+                }
+
+                return rotated;
+            }
+
+            moveLeft() {
+                if (this.isValidMove(-1, 0)) {
+                    this.currentPiece.x--;
+                }
+            }
+
+            moveRight() {
+                if (this.isValidMove(1, 0)) {
+                    this.currentPiece.x++;
+                }
+            }
+
+            moveDown() {
+                if (this.isValidMove(0, 1)) {
+                    this.currentPiece.y++;
+                    return true;
+                }
+                return false;
+            }
+
+            rotate() {
+                const newRotation = (this.currentPiece.rotation + 1) % 4;
+                if (this.isValidMove(0, 0, newRotation)) {
+                    this.currentPiece.rotation = newRotation;
+                }
+            }
+
+            drop() {
+                while (this.moveDown()) {}
+            }
+
+            lockPiece() {
+                const piece = this.currentPiece;
+                const shape = this.getRotatedShape(piece.shape, piece.rotation);
+
+                for (let y = 0; y < shape.length; y++) {
+                    for (let x = 0; x < shape[y].length; x++) {
+                        if (shape[y][x]) {
+                            const boardX = piece.x + x;
+                            const boardY = piece.y + y;
+
+                            if (boardY >= 0) {
+                                this.board[boardY][boardX] = piece.color;
+                            }
+                        }
+                    }
+                }
+
+                this.clearLines();
+                this.spawnNewPiece();
+            }
+
+            clearLines() {
+                const linesToClear = [];
+
+                for (let y = ROWS - 1; y >= 0; y--) {
+                    if (this.board[y].every(cell => cell !== null)) {
+                        linesToClear.push(y);
+                    }
+                }
+
+                linesToClear.forEach(lineIndex => {
+                    this.board.splice(lineIndex, 1);
+                    this.board.unshift(Array(COLS).fill(null));
+                });
+
+                if (linesToClear.length > 0) {
+                    this.lines += linesToClear.length;
+                    this.updateScore(linesToClear.length);
+                    this.updateLevel();
+                }
+            }
+
+            updateScore(linesCleared) {
+                const points = [0, 100, 300, 500, 800];
+                this.score += points[linesCleared] * this.level;
+            }
+
+            updateLevel() {
+                const newLevel = Math.floor(this.lines / 10) + 1;
+                if (newLevel !== this.level) {
+                    this.level = newLevel;
+                    this.dropSpeed = Math.max(100, 1000 - (this.level - 1) * 100);
+                }
+            }
+
+            render() {
+                const gameBoard = document.getElementById('gameBoard');
+                gameBoard.innerHTML = '';
+
+                for (let y = 0; y < ROWS; y++) {
+                    for (let x = 0; x < COLS; x++) {
+                        const block = document.createElement('div');
+                        block.className = 'block';
+
+                        if (this.board[y][x]) {
+                            block.classList.add(this.board[y][x]);
+                        }
+
+                        gameBoard.appendChild(block);
+                    }
+                }
+
+                // Render current piece
+                if (this.currentPiece) {
+                    const shape = this.getRotatedShape(this.currentPiece.shape, this.currentPiece.rotation);
+                    for (let y = 0; y < shape.length; y++) {
+                        for (let x = 0; x < shape[y].length; x++) {
+                            if (shape[y][x]) {
+                                const boardX = this.currentPiece.x + x;
+                                const boardY = this.currentPiece.y + y;
+
+                                if (boardY >= 0 && boardY < ROWS && boardX >= 0 && boardX < COLS) {
+                                    const index = boardY * COLS + boardX;
+                                    gameBoard.children[index].classList.add(this.currentPiece.color);
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Update stats
+                document.getElementById('score').textContent = this.score;
+                document.getElementById('lines').textContent = this.lines;
+                document.getElementById('level').textContent = this.level;
+
+                // Render next piece
+                this.renderNextPiece();
+
+                // Check game over
+                if (this.gameOver) {
+                    document.getElementById('finalScore').textContent = this.score;
+                    document.getElementById('gameOverScreen').style.display = 'block';
+                }
+            }
+
+            renderNextPiece() {
+                const nextBoard = document.getElementById('nextBoard');
+                nextBoard.innerHTML = '';
+
+                for (let y = 0; y < 4; y++) {
+                    for (let x = 0; x < 4; x++) {
+                        const block = document.createElement('div');
+                        block.className = 'next-block';
+                        nextBoard.appendChild(block);
+                    }
+                }
+
+                const shape = this.nextPiece.shape;
+                const startX = Math.floor((4 - shape[0].length) / 2);
+                const startY = Math.floor((4 - shape.length) / 2);
+
+                for (let y = 0; y < shape.length; y++) {
+                    for (let x = 0; x < shape[y].length; x++) {
+                        if (shape[y][x]) {
+                            const index = (startY + y) * 4 + (startX + x);
+                            nextBoard.children[index].classList.add(this.nextPiece.color);
+                        }
+                    }
+                }
+            }
+
+            gameLoop() {
+                if (!this.isPaused && !this.gameOver) {
+                    if (!this.moveDown()) {
+                        this.lockPiece();
+                    }
+                    this.render();
+                }
+
+                setTimeout(() => this.gameLoop(), this.dropSpeed);
+            }
+
+            setupEventListeners() {
+                document.addEventListener('keydown', (e) => {
+                    if (this.gameOver || this.isPaused) return;
+
+                    switch (e.key) {
+                        case 'ArrowLeft':
+                            this.moveLeft();
+                            e.preventDefault();
+                            break;
+                        case 'ArrowRight':
+                            this.moveRight();
+                            e.preventDefault();
+                            break;
+                        case 'ArrowDown':
+                            this.moveDown();
+                            e.preventDefault();
+                            break;
+                        case 'ArrowUp':
+                        case 'z':
+                        case 'Z':
+                            this.rotate();
+                            e.preventDefault();
+                            break;
+                        case ' ':
+                            this.drop();
+                            e.preventDefault();
+                            break;
+                    }
+
+                    this.render();
+                });
+
+                document.getElementById('pauseBtn').addEventListener('click', () => {
+                    if (!this.gameOver) {
+                        this.isPaused = !this.isPaused;
+                        document.getElementById('pauseBtn').textContent = this.isPaused ? 'Resume' : 'Pause';
+                    }
+                });
+
+                document.getElementById('newGameBtn').addEventListener('click', () => {
+                    location.reload();
+                });
+            }
+        }
+
+        // Start the game
+        window.addEventListener('DOMContentLoaded', () => {
+            new TetrisGame();
+        });
+    </script>
+</body>
+</html>
